@@ -55,4 +55,4 @@ npm run test:cov
 
 - `synchronize: true` is enabled in the TypeORM config. The database schema is created automatically on startup. This is intentional for assessment scope — a production system would use TypeORM migrations instead.
 
-- The concentration check runs a live SQL aggregate inside a transaction with `SELECT FOR UPDATE`, guaranteeing correctness under concurrent writes. A covering index on `(state, amount)` makes this efficient at large portfolio sizes. If write throughput scaled to thousands of concurrent loan creations per second, the natural next step would be a Postgres materialized view for the read path (reports, dashboards) while keeping the write path transactional.
+- Loan creation runs inside a transaction protected by a PostgreSQL advisory lock (`pg_advisory_xact_lock`). This serializes concurrent loan creations and ensures the portfolio snapshot and the insert are always atomic — no two requests can pass the concentration check simultaneously and both commit. The lock is transaction-scoped and released automatically on commit or rollback. A covering index on `(state, amount)` keeps the portfolio aggregate fast as the dataset grows.

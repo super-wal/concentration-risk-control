@@ -2,10 +2,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { BrazilianState } from '../../common/enums/brazilian-state.enum';
 
+// Covering index: turns SUM(amount) GROUP BY state into a pure index scan.
+@Index(['state', 'amount'])
 @Entity('loans')
 export class Loan {
   @PrimaryGeneratedColumn('uuid')
