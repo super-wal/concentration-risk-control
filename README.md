@@ -82,6 +82,7 @@ A modular NestJS REST API that enforces geographic concentration limits on a loa
 - **TypeORM migrations instead of `synchronize: true`.** The current setup auto-creates the schema on startup, which is convenient for development but unsafe for production. Migrations would make schema changes explicit, versioned, and reversible.
 - **DB-backed concentration rules.** Currently limits are hardcoded in `concentration-limits.constant.ts`. For the optional exercise (rules that change over time, per product type, per region), the natural evolution is a `ConcentrationRule` entity with `scope_type`, `scope_value`, `limit_percent`, and `effective_from` columns. The `ConcentrationLimitPolicy` already receives rules as input, so the calling code would need minimal changes.
 - **Request tracing and structured logging.** Adding a correlation ID per request and structured JSON logs would make the system observable in production.
+- **Swagger / OpenAPI documentation.** Adding `@nestjs/swagger` would auto-generate interactive API docs from the existing DTOs and controllers with minimal effort. Decorating `CreateLoanDto` and `LoanResponseDto` with `@ApiProperty()` would make the contract immediately visible to any consumer without reading the source code.
 
 ## Notes
 
