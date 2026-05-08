@@ -51,6 +51,14 @@ npm run test:cov
 
 - **422 Unprocessable Entity over 400 Bad Request** for concentration limit violations. A 400 means the request was malformed or invalid. Here the input is perfectly valid — the business rule rejects it. 422 is the semantically correct status: the request was well-formed but could not be processed due to domain logic.
 
+- **`ConcentrationLimitPolicy` is a pure class with no dependencies.** All business rules (10% default, 20% for SP) live in one place and receive portfolio data as input rather than querying the DB themselves. This makes the rules trivially unit-testable and easy to evolve — adding a new state-specific limit is a single entry in `STATE_CONCENTRATION_LIMITS`.
+
+- **`numeric(15, 2)` over `float` for loan amounts.** Postgres `NUMERIC` is exact decimal arithmetic. Floating point types accumulate rounding errors that would make percentage calculations subtly incorrect — unacceptable when the output is a hard business limit.
+
+- **`ConcentrationModule` encapsulates all concentration logic.** `LoansModule` depends on `ConcentrationService` only — it never touches the policy directly. This enforces the module boundary and means the internal implementation of concentration checking can change without affecting the rest of the application.
+
+- **`ValidationPipe` with `whitelist: true` and `forbidNonWhitelisted: true`.** Unknown fields in request bodies are rejected with a 400 rather than silently stripped. This makes the API contract strict and surfaces integration bugs early.
+
 ## Notes
 
 - `synchronize: true` is enabled in the TypeORM config. The database schema is created automatically on startup. This is intentional for assessment scope — a production system would use TypeORM migrations instead.
