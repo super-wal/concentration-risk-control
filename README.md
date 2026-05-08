@@ -43,9 +43,14 @@ The API will be available at `http://localhost:3000`.
 # unit tests
 npm run test
 
-# test coverage
+# unit test coverage
 npm run test:cov
+
+# e2e tests (requires the Docker DB to be running)
+npm run test:e2e
 ```
+
+The e2e test suite connects to a dedicated `concentration_risk_test` database on the same Postgres container. The database is created automatically on the first run — no manual setup required.
 
 ## Technical Decisions
 
